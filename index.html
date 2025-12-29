@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Impact</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+}
+
+.scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.active { opacity: 1; }
+
+#scene1 { background: radial-gradient(circle, #0b1d2a, #000); }
+#scene2 { background: linear-gradient(to bottom, #000, #1a1a1a); }
+#scene3 { background: radial-gradient(circle at top, #1c2f4a, #000); }
+#scene4 { background: #000; }
+
+.stars {
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, white, transparent),
+    radial-gradient(1px 1px at 200px 100px, white, transparent),
+    radial-gradient(1px 1px at 400px 200px, white, transparent),
+    radial-gradient(1px 1px at 600px 50px, white, transparent);
+  animation: drift 80s linear infinite;
+  opacity: 0.35;
+}
+
+@keyframes drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1200px); }
+}
+
+.flash {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash.active {
+  animation: flash 0.9s ease;
+}
+
+@keyframes flash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Georgia', serif;
+  font-size: 2.6em;
+  color: #ffffff;
+  opacity: 0;
+  text-align: center;
+  max-width: 85%;
+  transition: opacity 1.2s ease;
+}
+
+.message.show {
+  opacity: 0.95;
+}
+
+.heart {
+  position: absolute;
+  font-size: 28px;
+  pointer-events: none;
+}
+
+/* BUTTON */
+#btn {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 16px 34px;
+  font-size: 1.1em;
+  border: none;
+  border-radius: 40px;
+  background: white;
+  color: black;
+  cursor: pointer;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<audio autoplay>
+  <source src="audio.mp3" type="audio/mpeg">
+</audio>
+
+<div id="scene1" class="scene active"><div class="stars"></div></div>
+<div id="scene2" class="scene"></div>
+<div id="scene3" class="scene"></div>
+<div id="scene4" class="scene"></div>
+
+<div id="message" class="message"></div>
+<div id="flash" class="flash"></div>
+<button id="btn">clica aqui</button>
+
+<script>
+const scenes = document.querySelectorAll('.scene');
+const flash = document.getElementById('flash');
+const messageBox = document.getElementById('message');
+const btn = document.getElementById('btn');
+
+const messages = [
+  "tem coisas que ainda batem forte",
+  "mesmo quando tudo muda",
+  "algumas memórias não afundam",
+  "elas voltam"
+];
+
+let currentScene = 0;
+let step = 0;
+let ended = false;
+
+function nextScene() {
+  if (step >= messages.length) {
+    if (!ended) startHearts();
+    ended = true;
+    return;
+  }
+
+  scenes[currentScene].classList.remove('active');
+  currentScene = (currentScene + 1) % scenes.length;
+  scenes[currentScene].classList.add('active');
+
+  flash.classList.remove('active');
+  void flash.offsetWidth;
+  flash.classList.add('active');
+
+  messageBox.textContent = messages[step];
+  messageBox.classList.add('show');
+  setTimeout(() => messageBox.classList.remove('show'), 2600);
+
+  step++;
+}
+
+setInterval(nextScene, 4500);
+
+/* HEARTS */
+const hearts = [];
+const gravity = 0.6;
+const bounce = 0.75;
+
+function createHeart() {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = '💗';
+  document.body.appendChild(h);
+
+  const heart = {
+    el: h,
+    x: Math.random() * window.innerWidth,
+    y: -50,
+    vy: Math.random() * 2,
+    vx: (Math.random() - 0.5) * 1.2
+  };
+
+  hearts.push(heart);
+}
+
+function updateHearts() {
+  hearts.forEach(h => {
+    h.vy += gravity;
+    h.y += h.vy;
+    h.x += h.vx;
+
+    if (h.y > window.innerHeight - 20) {
+      h.y = window.innerHeight - 20;
+      h.vy *= -bounce;
+    }
+
+    h.el.style.transform = `translate(${h.x}px, ${h.y}px)`;
+  });
+
+  requestAnimationFrame(updateHearts);
+}
+
+function startHearts() {
+  for (let i = 0; i < 25; i++) {
+    setTimeout(createHeart, i * 120);
+  }
+  updateHearts();
+  setTimeout(() => btn.style.display = 'block', 2500);
+}
+
+/* BUTTON LOGIC */
+let tries = 0;
+
+btn.addEventListener('click', () => {
+  tries++;
+
+  if (tries < 5) {
+    btn.style.left = Math.random() * 80 + 10 + "%";
+    btn.style.bottom = Math.random() * 40 + 10 + "%";
+  } else {
+    window.location.href = "https://youtu.be/fuNjEyHDNSM?si=itXQdVT657uc2Qy5";
+
+    setTimeout(() => {
+      window.location.href =
+        "https://wa.me/5575998921310?text=Incr%C3%ADvel%20n%C3%A9%3F";
+    }, 5000);
+  }
+});
+</script>
+
+</body>
+</html>
